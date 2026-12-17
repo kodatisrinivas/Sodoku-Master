@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Class 5 Word Puzzle</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: linear-gradient(135deg, #4c1d95 0%, #6d28d9 50%, #2563eb 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      color: #1e293b;
+    }
+
+    .app-container {
+      background: #ffffff;
+      width: 100%;
+      max-width: 460px;
+      border-radius: 24px;
+      box-shadow: 0 22px 45px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+    }
+
+    .header {
+      background: #5b21b6;
+      color: #ffffff;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .header h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .header p {
+      font-size: 0.72rem;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+
+    .stats {
+      display: flex;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .badge {
+      background: rgba(255, 255, 255, 0.22);
+      padding: 5px 10px;
+      border-radius: 18px;
+    }
+
+    .subject-bar {
+      display: flex;
+      gap: 6px;
+      padding: 10px 14px;
+      background: #f5f3ff;
+      overflow-x: auto;
+      border-bottom: 1px solid #ede9fe;
+    }
+
+    .sub-btn {
+      border: 1px solid #c4b5fd;
+      background: #ffffff;
+      color: #4c1d95;
+      padding: 6px 12px;
+      border-radius: 16px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .sub-btn.active {
+      background: #5b21b6;
+      color: #ffffff;
+      border-color: #5b21b6;
+    }
+
+    .memory-bar {
+      background: #ede9fe;
+      padding: 6px 16px;
+      font-size: 0.74rem;
+      color: #4c1d95;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .reset-btn {
+      background: none;
+      border: 1px solid #8b5cf6;
+      color: #5b21b6;
+      border-radius: 8px;
+      padding: 2px 8px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .content {
+      padding: 20px 18px 22px;
+      text-align: center;
+    }
+
+    .cat-tag {
+      display: inline-block;
+      background: #dbeafe;
+      color: #1d4ed8;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+
+    .clue-box {
+      background: #f8fafc;
+      border: 2px dashed #cbd5e1;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 18px;
+      line-height: 1.4;
+    }
+
+    .answer-slots {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 7px;
+      min-height: 48px;
+      margin-bottom: 20px;
+    }
+
+    .slot {
+      width: 38px;
+      height: 44px;
+      border: 2px solid #94a3b8;
+      border-bottom: 4px solid #64748b;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #1e293b;
+      background: #f8fafc;
+      cursor: pointer;
+    }
+
+    .slot.filled {
+      border-color: #5b21b6;
+      border-bottom-color: #4c1d95;
+      background: #ede9fe;
+      color: #4c1d95;
+    }
+
+    .slot.correct {
+      border-color: #10b981;
+      border-bottom-color: #059669;
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .slot.wrong {
+      border-color: #ef4444;
+      border-bottom-color: #dc2626;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .letters-pool {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      min-height: 52px;
+      margin-bottom: 18px;
+    }
+
+    .letter-tile {
+      width: 42px;
+      height: 46px;
+      background: #5b21b6;
+      color: #ffffff;
+      border: none;
+      border-radius: 11px;
+      font-size: 1.2rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #3b0764;
+      transition: transform 0.1s;
+    }
+
+    .letter-tile:active {
+      transform: translateY(3px);
+      box-shadow: none;
+    }
+
+    .letter-tile.used {
+      opacity: 0.2;
+      pointer-events: none;
+    }
+
+    .feedback {
+      min-height: 24px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .feedback.good { color: #059669; }
+    .feedback.bad { color: #dc2626; }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+    }
+
+    .ctrl-btn {
+      flex: 1;
+      padding: 10px 6px;
+      border: 1px solid #cbd5e1;
+      background: #f1f5f9;
+      color: #1e293b;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .next-btn {
+      display: none;
+      margin-top: 12px;
+      width: 100%;
+      padding: 14px;
+      background: #10b981;
+      color: #ffffff;
+      border: none;
+      border-radius: 14px;
+      font-size: 1.02rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .next-btn.show {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <div class="header">
+      <div>
+        <h1>🔤 Word Puzzle</h1>
+        <p>Class 5 Vocabulary Builder</p>
+      </div>
+      <div class="stats">
+        <div class="badge" id="score-badge">Score: 0</div>
+        <div class="badge" id="streak-badge">🔥 0</div>
+      </div>
+    </div>
+
+    <div class="subject-bar">
+      <button class="sub-btn active" data-sub="All">All (40)</button>
+      <button class="sub-btn" data-sub="Science">Science</button>
+      <button class="sub-btn" data-sub="Maths">Maths</button>
+      <button class="sub-btn" data-sub="Social">Social</button>
+      <button class="sub-btn" data-sub="English">English</button>
+    </div>
+
+    <div class="memory-bar">
+      <span id="memory-status">Words left: 40/40</span>
+      <button class="reset-btn" id="reset-mem-btn">Reset</button>
+    </div>
+
+    <div class="content">
+      <div class="cat-tag" id="cat-tag">SCIENCE</div>
+      <div class="clue-box" id="clue-box">Loading clue...</div>
+
+      <div class="answer-slots" id="answer-slots"></div>
+      <div class="feedback" id="feedback"></div>
+      <div class="letters-pool" id="letters-pool"></div>
+
+      <div class="controls">
+        <button class="ctrl-btn" id="shuffle-btn">🔀 Shuffle</button>
+        <button class="ctrl-btn" id="clear-btn">⌫ Clear</button>
+        <button class="ctrl-btn" id="hint-btn">💡 Hint</button>
+      </div>
+
+      <button class="next-btn" id="next-btn">Next Word ➔</button>
+    </div>
+  </div>
+
+  <script>
+    const wordsBank = [
+      // SCIENCE (10)
+      { id: "s1", cat: "Science", word: "OXYGEN", clue: "The gas humans breathe in to survive." },
+      { id: "s2", cat: "Science", word: "ROOTS", clue: "Part of a plant that absorbs water from soil." },
+      { id: "s3", cat: "Science", word: "HEART", clue: "Organ that pumps blood through our body." },
+      { id: "s4", cat: "Science", word: "PROTEIN", clue: "Nutrient known as body-building food." },
+      { id: "s5", cat: "Science", word: "BONES", clue: "Hard parts that form our skeleton." },
+      { id: "s6", cat: "Science", word: "ENERGY", clue: "Ability to do work; sunlight gives solar ____." },
+      { id: "s7", cat: "Science", word: "LIQUID", clue: "State of matter with no fixed shape (like water)." },
+      { id: "s8", cat: "Science", word: "PLANET", clue: "Earth and Mars are examples of this." },
+      { id: "s9", cat: "Science", word: "STOMATA", clue: "Tiny pores on leaves used for breathing." },
+      { id: "s10", cat: "Science", word: "MALARIA", clue: "Disease spread by female Anopheles mosquito." },
+
+      // MATHS (10)
+      { id: "m1", cat: "Maths", word: "ANGLE", clue: "Formed when two rays meet at a point." },
+      { id: "m2", cat: "Maths", word: "SQUARE", clue: "Shape with 4 equal sides and 4 right angles." },
+      { id: "m3", cat: "Maths", word: "RADIUS", clue: "Half the length of a circle's diameter." },
+      { id: "m4", cat: "Maths", word: "PRIME", clue: "A number divisible only by 1 and itself." },
+      { id: "m5", cat: "Maths", word: "FACTOR", clue: "A number that divides another number exactly." },
+      { id: "m6", cat: "Maths", word: "ZERO", clue: "Multiplying any number by this gives itself." },
+      { id: "m7", cat: "Maths", word: "VOLUME", clue: "Space occupied by a solid object." },
+      { id: "m8", cat: "Maths", word: "HEXAGON", clue: "A polygon with 6 sides." },
+      { id: "m9", cat: "Maths", word: "METER", clue: "Standard unit used to measure length." },
+      { id: "m10", cat: "Maths", word: "OBTUSE", clue: "An angle greater than 90° and less than 180°." },
+
+      // SOCIAL (10)
+      { id: "so1", cat: "Social", word: "GLOBE", clue: "A spherical model of the Earth." },
+      { id: "so2", cat: "Social", word: "EQUATOR", clue: "Imaginary line dividing Earth into North and South." },
+      { id: "so3", cat: "Social", word: "ASIA", clue: "The largest continent in the world." },
+      { id: "so4", cat: "Social", word: "COMPASS", clue: "Instrument used to find directions." },
+      { id: "so5", cat: "Social", word: "RIVER", clue: "Godavari and Nile are examples of this." },
+      { id: "so6", cat: "Social", word: "DESERT", clue: "Dry sandy area like Thar or Sahara." },
+      { id: "so7", cat: "Social", word: "OCEAN", clue: "Pacific is the largest one on Earth." },
+      { id: "so8", cat: "Social", word: "FLAG", clue: "India's Tiranga has 24 spokes in the wheel." },
+      { id: "so9", cat: "Social", word: "ISLAND", clue: "Piece of land surrounded by water on all sides." },
+      { id: "so10", cat: "Social", word: "FOREST", clue: "Large area covered thickly with trees." },
+
+      // ENGLISH (10)
+      { id: "e1", cat: "English", word: "NOUN", clue: "Naming word for a person, place, or thing." },
+      { id: "e2", cat: "English", word: "VERB", clue: "An action word like run, jump, or read." },
+      { id: "e3", cat: "English", word: "BRAVE", clue: "Synonym (same meaning) for courageous." },
+      { id: "e4", cat: "English", word: "MODERN", clue: "Opposite (antonym) of ancient." },
+      { id: "e5", cat: "English", word: "FLOCK", clue: "Collective noun for a group of birds." },
+      { id: "e6", cat: "English", word: "ADVERB", clue: "Word that describes a verb (e.g., quickly)." },
+      { id: "e7", cat: "English", word: "PLURAL", clue: "Form of a word meaning more than one." },
+      { id: "e8", cat: "English", word: "VOWEL", clue: "The letters A, E, I, O, U." },
+      { id: "e9", cat: "English", word: "HONEST", clue: "Word meaning truthful; takes article 'an'." },
+      { id: "e10", cat: "English", word: "STORY", clue: "A tale with characters, plot, and moral." }
+    ];
+
+    const STORAGE_KEY = "class5_wordpuzzle_seen_v1";
+    let seenIds = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+
+    let selectedSub = "All";
+    let currentItem = null;
+    let scrambled = [];
+    let picked = []; // array of indices in scrambled
+    let score = 0;
+    let streak = 0;
+    let locked = false;
+
+    const catTag = document.getElementById("cat-tag");
+    const clueBox = document.getElementById("clue-box");
+    const slotsEl = document.getElementById("answer-slots");
+    const poolEl = document.getElementById("letters-pool");
+    const feedbackEl = document.getElementById("feedback");
+    const nextBtn = document.getElementById("next-btn");
+    const scoreBadge = document.getElementById("score-badge");
+    const streakBadge = document.getElementById("streak-badge");
+    const memStatus = document.getElementById("memory-status");
+
+    function playTone(isGood) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.type = isGood ? "sine" : "sawtooth";
+        osc.frequency.setValueAtTime(isGood ? 587.33 : 200, ctx.currentTime);
+        if (isGood) osc.frequency.setValueAtTime(880, ctx.currentTime + 0.12);
+        gain.gain.setValueAtTime(0.12, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.25);
+      } catch (e) {}
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function saveSeen() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(seenIds));
+    }
+
+    function updateMemStatus() {
+      const pool = selectedSub === "All" ? wordsBank : wordsBank.filter(w => w.cat === selectedSub);
+      const left = pool.filter(w => !seenIds.includes(w.id)).length;
+      memStatus.textContent = `Words left: ${left}/${pool.length}`;
+    }
+
+    function loadWord() {
+      locked = false;
+      picked = [];
+      feedbackEl.textContent = "";
+      feedbackEl.className = "feedback";
+      nextBtn.classList.remove("show");
+
+      const pool = selectedSub === "All" ? wordsBank : wordsBank.filter(w => w.cat === selectedSub);
+      let unseen = pool.filter(w => !seenIds.includes(w.id));
+      if (unseen.length === 0) {
+        const poolIds = pool.map(w => w.id);
+        seenIds = seenIds.filter(id => !poolIds.includes(id));
+        saveSeen();
+        unseen = [...pool];
+      }
+
+      currentItem = unseen[Math.floor(Math.random() * unseen.length)];
+      scrambled = shuffle(currentItem.word.split(""));
+      if (scrambled.join("") === currentItem.word) scrambled.reverse();
+
+      catTag.textContent = currentItem.cat.toUpperCase();
+      clueBox.textContent = `Clue: ${currentItem.clue}`;
+      updateMemStatus();
+      render();
+    }
+
+    function render(state = "") {
+      slotsEl.innerHTML = "";
+      const len = currentItem.word.length;
+      for (let i = 0; i < len; i++) {
+        const div = document.createElement("div");
+        div.className = "slot";
+        if (i < picked.length) {
+          div.textContent = scrambled[picked[i]];
+          div.classList.add("filled");
+          if (state === "correct") div.classList.add("correct");
+          if (state === "wrong") div.classList.add("wrong");
+          div.onclick = () => {
+            if (locked) return;
+            picked.splice(i, 1);
+            render();
+          };
+        }
+        slotsEl.appendChild(div);
+      }
+
+      poolEl.innerHTML = "";
+      scrambled.forEach((ch, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "letter-tile";
+        btn.textContent = ch;
+        if (picked.includes(idx)) btn.classList.add("used");
+        btn.onclick = () => {
+          if (locked || picked.includes(idx) || picked.length >= len) return;
+          picked.push(idx);
+          if (picked.length === len) {
+            checkAnswer();
+          } else {
+            render();
+          }
+        };
+        poolEl.appendChild(btn);
+      });
+    }
+
+    function checkAnswer() {
+      const guess = picked.map(i => scrambled[i]).join("");
+      if (guess === currentItem.word) {
+        locked = true;
+        score++;
+        streak++;
+        scoreBadge.textContent = `Score: ${score}`;
+        streakBadge.textContent = `🔥 ${streak}`;
+        if (!seenIds.includes(currentItem.id)) {
+          seenIds.push(currentItem.id);
+          saveSeen();
+          updateMemStatus();
+        }
+        feedbackEl.textContent = `🎉 Correct! The word is ${currentItem.word}!`;
+        feedbackEl.className = "feedback good";
+        playTone(true);
+        render("correct");
+        nextBtn.classList.add("show");
+      } else {
+        streak = 0;
+        streakBadge.textContent = `🔥 0`;
+        feedbackEl.textContent = "❌ Try again! Tap letters to remove.";
+        feedbackEl.className = "feedback bad";
+        playTone(false);
+        render("wrong");
+      }
+    }
+
+    document.getElementById("shuffle-btn").onclick = () => {
+      if (locked) return;
+      picked = [];
+      scrambled = shuffle(scrambled);
+      feedbackEl.textContent = "";
+      render();
+    };
+
+    document.getElementById("clear-btn").onclick = () => {
+      if (locked) return;
+      picked = [];
+      feedbackEl.textContent = "";
+      render();
+    };
+
+    document.getElementById("hint-btn").onclick = () => {
+      if (locked) return;
+      const nextPos = picked.length;
+      if (nextPos >= currentItem.word.length) return;
+      const targetChar = currentItem.word[nextPos];
+      const idx = scrambled.findIndex((ch, i) => ch === targetChar && !picked.includes(i));
+      if (idx !== -1) {
+        picked.push(idx);
+        if (picked.length === currentItem.word.length) checkAnswer();
+        else render();
+      }
+    };
+
+    nextBtn.onclick = loadWord;
+
+    document.querySelectorAll(".sub-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".sub-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedSub = btn.dataset.sub;
+        loadWord();
+      };
+    });
+
+    document.getElementById("reset-mem-btn").onclick = () => {
+      seenIds = [];
+      saveSeen();
+      loadWord();
+    };
+
+    loadWord();
+  </script>
+</body>
+</html>
